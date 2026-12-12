@@ -1,0 +1,119 @@
+Code snapshot for review: manifest
+
+source commit    6bfb418d40374a5b3b06b1fe588e849abeecde90
+commit date      2026-12-12
+exporter         tools/make_share_zip.py (not included), git blob 86842d37568c7cc5aed6112843c131db3390ef47
+tracked files    710 in the commit, 62 on the reviewed list
+files written    64: 60 copied byte for byte, 2 transformed, 2 generated
+
+Fixed evaluator
+  sdlib/evalcore.py  version 1.2.0
+  sha256 of the LF-normalised source  376513f969b17f5b865d3f0b4d1a73f1418bb862e90d87a6ccffb2832b5093f4
+  equals the value pinned in the exporter: yes (the build stops otherwise)
+
+Governing documents that are not included (digests of the commit's files)
+  research/PROTOCOL.md
+    git blob f969e1a7cee21623f3916e9291712f12d50e5242  sha256 83250eb2492ad9e49f761663a6ee429007485ef3b4367e87f40163925c91e68c  20480 bytes
+  research/protocol.json
+    git blob 53ba7c55b1d157388efb1ed1ccfe4f15d9d33c37  sha256 1cff2402082601e7fafd0b5850e15c2f7290f7db47a91d5178dabae30a19178b  5451 bytes
+
+Candidate code hashes (as the harness computes them; see README_FIRST.md)
+  d2197d25930926caf43dabb7830121c49429a8a910af1b9d210172defbcd8483  research/candidates/reference_tracked
+  a75662b90ddc1371314f944fac0d9336c43b0425a01cdba87a91957efaafa13e  research/candidates/causal_norm
+  0c55e776ef6fce1501c69e7c9ff9e4d9b05d9c9873ef5edbfe66b4e7e9401868  research/candidates/hard_negative
+  a3dbda4d6a027ba838ba317532ac27ea10d5f210ebd0c6f8deffd47cab869df4  research/candidates/invariant_context
+  15164f05771bfb0cf4fb47b0f8179e97b17a7daed368c2cacd30f39dcabc09f3  research/candidates/minimal_model
+  dbf9ed37e028449fba4688d36bbe7ad575faa4f10fea3de313bb563eb8df032e  research/candidates/personal_novelty
+  ab84be8b92f75d9a3363f4100b2bda9336dd8bc6c061d3cb7d10764a0af0b8a9  research/candidates/second_stage
+  285bf9cc0cd9607f3c55cdf49fdb4dd952aa114ef7e1440333c426752fe5a43c  research/candidates/state_gating
+  db06c51c2b3747a437d0022acb8ae4f3c9cd485caff23ada9cc878ec128cdee1  research/candidates/subject_balance
+
+Transformed copies (archive only; the repository's files are unchanged)
+  config.yaml
+    removed lines 230-285 of the commit's file (56 lines), sha256 of the removed text 10adab790e4272bb0185ea772d64c66ebaa71d1128a12dc1d7653b10a9d29e48
+    written in their place: 3 comment line(s) starting '[code-review archive]'
+    commit's file  sha256 a5a2d99c8d50a0b3d6b3a1d850ad28c8fab77821aaefdd6fc60e1f3082ea5f77  16674 bytes
+    archive's file sha256 1047923dc346f883f2e0feb8596cbf856781d89c5656eef79079e7a81572854f  13668 bytes
+  sdlib/config.py
+    removed lines 235-276 of the commit's file (42 lines), sha256 of the removed text 8a691badecf9ea9a102bb49108d4d2a006346032c2933e47a4ed8940e1fc0587
+    written in their place: 3 comment line(s) starting '[code-review archive]'
+    commit's file  sha256 0eba745b7bbf605807eb0f67327f8e1977152b2f1215156ecbe46e83c538989a  19385 bytes
+    archive's file sha256 4e49c9202ccb6c8924c16140cde17aa5482c6c7af23f39df6465991b4d6e2b9d  16940 bytes
+
+Checks passed on every entry name and on every byte written, this file and
+README_FIRST.md included (the build stops, writing nothing, on any failure):
+  no name or identifier of the held-back final-test data set, in any letter case,
+    and no locked path fragment from the commit's protocol file;
+  no user name, commit author's name or mail address, or named third party;
+  no drive-letter, home-directory or network-share path; no e-mail address;
+    no URL outside physionet.org and doi.org; nothing shaped like a credential;
+  only .py and .yaml source, requirements.txt and the two generated files;
+    UTF-8 text only; no directory for reports, notes, logs, scratch, data or outputs;
+    no file over 400000 bytes;
+  no stale placeholder or unfilled template field.
+
+Files (kind, git blob id in the commit, sha256 of the bytes in this archive, bytes, path)
+A transformed file's blob id is that of the commit's file, which differs from the copy here.
+  generated    ----------------------------------------  c11be4428873c5feb168b89ff19304a37fc281b7a335db08fbbf1e861145cd28     6308  README_FIRST.md
+  transformed  48c077d3056a2e52249b20bc806bfdc096a45ceb  1047923dc346f883f2e0feb8596cbf856781d89c5656eef79079e7a81572854f    13668  config.yaml
+  copy         2ba8ec28e0991d9fa3af21f0dd6210c6efdcbee6  9f93b118b34886ed08e41b41032bd44691009e975f0771760d6aaa30a7eee92d     4303  explore.py
+  copy         0e2c53206bceeafdde804f496058a76a862b6e34  1d8f3faffa1b6f1fdff22be059f2c37282c96e8b4dfc646309f9256f9c5ade57      886  requirements.txt
+  copy         81cd2282892184c343afad8af3d4b9f8236c631d  203bd91d9d0a286d6c76500fbaf228d62ac8c42cfa6fb02ecf5441613970547b     6357  research/candidates/causal_norm/candidate.py
+  copy         fecbc707ae2c473986864b74b1b3e2ade2452b95  3ab66d2803d3368fb0a11f4cbbbab2946c0b921ec30ae46bdc90703ecd61155b     9244  research/candidates/hard_negative/candidate.py
+  copy         0a437ccf8b20dc7aaf76ebfeba924da68791c2a5  e49070672d8d8edabe46b2c6492c1abd026592463d24676391a1d31945e759f2     1113  research/candidates/invariant_context/candidate.py
+  copy         b5ff86d2af15d48c9ec42b8b219780e416420e3e  71d18d720fbe2a44975eb774499277b7e34bf9af248c888fd03ad27abe0d0d4e    10509  research/candidates/invariant_context/ic_features.py
+  copy         53d2812fea852dd639051cf050f276d417e3f09a  91dc96e96ebe95f17f59d85960da043f03775b794ef644b00599e674aff2f862     2953  research/candidates/minimal_model/candidate.py
+  copy         3a0959603f12f831cd81d231795c6ff81ca2b29f  0e80bcc69ec96693b1562e51bdd3a3dcf608a9c16c61a9244aec323dbd86f19e     3434  research/candidates/personal_novelty/candidate.py
+  copy         63667d0f611eeef441a45a36cd71b4624e6f4e00  dc21d7652a94b0cbf08074bd63249ed18da79a23fa55f47fae9fb57febbb7b1f     4009  research/candidates/personal_novelty/novelty.py
+  copy         df4da2f39abc7d5f957c274be3325344fea06ab8  dbac5daffe3103b5e19a731e9813af7e550d43695fb87688fc7b9d577e893cbb     2600  research/candidates/reference_tracked/candidate.py
+  copy         332435ad5a770504ae6cd807e0a787e044b0a98c  bb897fbc8d696b0846380e3946047374eb00ba567f7aa3e1a5dc6f641a2b558a     7211  research/candidates/second_stage/candidate.py
+  copy         dd48e755bd003af29bf90f72651db6c523fd3329  af9b14e3782611087ca005d8df395f00edd20d7df3fc8a99fa4b5695c84b07ad     4719  research/candidates/second_stage/stream.py
+  copy         28185fe98db955cc2a346d80344ddbe009908e76  971575a09f3262f397e963c901bf759c105ca2217088c56d9391b4488ca95e93    11322  research/candidates/state_gating/candidate.py
+  copy         88c795de82c37f77a26531e11e376aef0e2e1eed  aa7755eba8498055d11c2c0c6fd9f89f19056ead46745f7c02b4f415e15d29db    10519  research/candidates/state_gating/gating.py
+  copy         5d236bbd8b69ced4ff7ce438df93694d60542488  9b7bf6981b0f38f0177352cc6cfb69c9d317f8c1dc5dfaef801f75fd8741261a     5767  research/candidates/subject_balance/candidate.py
+  copy         2fb792f6e5e1c4efbdfd9c499564130e60237456  e773c4ac90ab6cd922cf2c3354f3484b3e2b5c602527a4bfcc029f6652085144      145  research/harness/__init__.py
+  copy         7436ed75a3214d1c1456fc87bda240ebce68e722  b182e65f1986735f1bdc2d66616f50a2854b37851dcdb70c6885a4a38ec15d2c    15214  research/harness/__main__.py
+  copy         e9012b26090e0b150a5048c7110920ffe0e6b74a  d85985bc49722ec4d7d9ddc548aa3e08a84f282fef6e641a1fbb912bd24b1a04    26959  research/harness/adjudicate.py
+  copy         12984b4d45bacb32f38d2dd99628038a643dc49c  a2815cc6585b35e4a7823b3584bcca4f546c9cb38846af8eecbbc2908569536c     2483  research/harness/contracts.py
+  copy         adf9722caccf391d2c4197b0623335e517dc7c10  09ca60fc570546bcdac634d4c6ddd262661d00035d28c49dfaf083a40056f65f    36420  research/harness/execute.py
+  copy         699df35f6a728aabee66477cb257dde2f09b8f5c  1f1e9316632b37ee7f4bae0cb8721f7117e295e130d2c6ceef6c21587a37d5fe    12191  research/harness/registry.py
+  copy         c76fd7e8413650634de4c90532a13dcaf634ecb7  f6892eb758339dee97e579e520d90b2071df317cb9dc3b721ec504ada74ec889    17951  research/harness/runner.py
+  copy         691d1b29e69180b862becf1b92083315014ed7d5  b031f4d503b1a91ab4123f54371e650ff12dfaf746c38fa485ce2d40dc770a0a     7099  research/harness/standin_eval.py
+  copy         ec41fd564c42e0a3dc71d4d3d998475eacd2c146  440d76cdc4020422054c41d3ef166b16f45f7e24f907177d56e0862282151634    13044  run.py
+  copy         b7879e46656ff5aa433e78ae336cccb077e45f45  fae70cc7eeddfa333244831e6c020876ef90876d04ccd04f8b9ca315a5e1358b      760  sdlib/__init__.py
+  copy         387a19f1acb696f417695ff71d9e6583a2b1efd2  b4840ea2fa031e6a019c3ac73dcb39096b61fe230b54b40e81b73a048016064b    39930  sdlib/chance.py
+  copy         e9901494d1b44e24bdea2bf6d9dba4ad3aeda854  b421047a7bdecebe79eef75354543a10a687d0e90cf5e5b04c907c1b184fac21    35075  sdlib/chance_exact.py
+  transformed  21d82a13801809dd31294845430f3faabfee116e  4e49c9202ccb6c8924c16140cde17aa5482c6c7af23f39df6465991b4d6e2b9d    16940  sdlib/config.py
+  copy         bb6341f70e49f1f686148efd03477c3adf9dc271  bccf1127b1787f4dcb19a920333f9646ece5580226e82bc78fd9804cc92fe394    29988  sdlib/crosspatient.py
+  copy         7c6dd0d7bce152bf62a35dc127b58ff6725e8832  e479edd6da810f858b8d9ead6dce6b9777d9c8b786cf6514028a260613b6d6fe    18055  sdlib/dataset.py
+  copy         b843e72c0334178845d0674ffc4169f392ba1018  2ce79b14f256584522e4ee55e17ab0f9b5f2d57d91f5343cb1e318f0dab560a5     6492  sdlib/edf.py
+  copy         406b8dfd7db6977d198c5936bbbae31b73369811  376513f969b17f5b865d3f0b4d1a73f1418bb862e90d87a6ccffb2832b5093f4    78920  sdlib/evalcore.py
+  copy         8bdbf0d9d5c4d30dda828270561412beb796fde3  f7b579f34a9ecef30655d5880aaf5399fe6b2c8695b83b7175216e2964c670a3    45617  sdlib/evaluate.py
+  copy         ca20972be6f069a39303679d3210e893a7815a34  1674988716611d1cf716160e61f95faf3ea61342c59131b0bd0687c5e6ef6d7d     8870  sdlib/features.py
+  copy         7c078acb2799e43aae648dde184b74ea44cdd09a  e4b87f863b3bae21672b29ef2077b203333aa4de72b7d07036ec88b7deacb403     9117  sdlib/model.py
+  copy         7f4506396410fc68d08ab1248f0cb6a1a3a777ac  12de214a519dab44aef74760ffe1b0079bb26c41ed0813a453751140dc40ea95     8622  sdlib/postprocess.py
+  copy         c521d0bc4b312d4e837a31182561bb123d0a240e  0d99da70b61f69968f5adb355c5e87fb163d8fe45fed7e73b549624d8feeb471    17879  sdlib/prediction.py
+  copy         ae9fc3efd4262c089c162115a77796cc2aa41c13  2dd22f70a36602c96b075245b53f8537c76f1ab8066056170a62c558a35399be     4623  sdlib/preprocess.py
+  copy         79853663be0439e052a2824484fee80b0f42a7c4  92289a61cdc3456b4ced6390f8eb4e0b52624dac20b29f2a0c271a897619f51f     8711  sdlib/score_adapt.py
+  copy         ab484f1caf72dcef3890291ad28df35894e215a9  8c4ec175a1bfffafed04b8c15c2d6c44ea43deaa49cbe4e10a63fa1365a84d65     4523  sdlib/summary_parser.py
+  copy         6c965eb473b730ef6b7c1d3e0d3f95c7963ff75a  769a16e12244defcdb497064878d7a7369a4c5c84de604e50d67944e2a5000d1    12863  sdlib/train.py
+  copy         15af9ec11e2027bf160a84a93fad314d3f8e54e2  f35172aa57e55b209eae0984305cd688ae802b1e12b3ce269de92efcc525cc84     4870  tests/test_chance.py
+  copy         6ea93166948927bcd38e540855ff2d5d680617cb  9cd572a304f752bec4f67b505b774706599a6326e39bef771d58a76cb66f11fa     7519  tests/test_crosspatient.py
+  copy         de808e4bbe3f6e040f6eb0af3ca9878b302c30f5  98f42258bf7c1ba9c276a0c741c887a44ab3f4de6fea41859c45ccc253331c9e    82558  tests/test_evalcore.py
+  copy         60ac073fb17326dc752a58893727556d12a21f71  19e071d9fd42229ec790f5a526848f730ecf27d3b6a858fcb3ceea36cd135039     4160  tests/test_event_scoring.py
+  copy         6527172e51f2f143265ceec8fc9e24eb616407a5  60185eb17554ffc3d46ec8d5acb109a6e157e2b409be47c6ee61a78743f6e7c2     7051  tests/test_eventlevel_duration.py
+  copy         044f541b560028491ec4458c73e6b1299b3f13f4  e47dc6c572b2a2a610854fa5ae684cf2918492442f6c1d7decafb157c31f3c7d     4518  tests/test_inter_channel_features.py
+  copy         94c1f2406029ce66d69a8f2a07fc8606c7da0700  a92033854595476aa4dafcfadcd74dcdef51cdc28a826684c1180ba5ab6b63aa     6253  tests/test_oof_calibration.py
+  copy         c47810e660ea7f079d5470d0cef24b7c5e0d2041  9c77a0634061bcb4946268bee4d115e7b7be5e7a16ccaa2f56ae12a1ce477ad8    28447  tests/test_positive_control_chance.py
+  copy         fc31cda968be1aa5e43ff1b5b51504739ba78588  2df24e5ed63c7c922b6575c53b58b2b87d8d1a721124452ba3e56393fe424833     3659  tests/test_postprocess.py
+  copy         12ab53e25edefd21dfdfd63789be54e1eea0f371  d956a022771c160ef60aa9899519f20947200266738f6db4b2d86eba8bdfd064     5579  tests/test_prediction_leakage.py
+  copy         211290ebd0416eced9ef83fb3d752c891ba451d4  37cbbb0a16d461933e8444fcdf101a540901caf4417c19cc1b2b4a51e1df7413     8434  tests/test_select_threshold_event.py
+  copy         414b6b766d9c221a338cbbb35f35cbae1e357d91  6cd619edccd0f3b315a01ec8f8a0209a91e094c96ae0d2cc5d7837ae0ecb2164     7323  tests/test_standard_event_metrics.py
+  copy         818291d2910a875514699350d41ee0a701ca7fd2  78932016dbe823f9c5883f54e4240cbf2ec0f83c09340b09b24cdb7d1edb47ea    21902  tests/test_szcore.py
+  copy         2bf3fa784ca939880f4d5205a76c0fe93568591c  0f0e7b193d6daa0c5bf1cc5c36c40b78f08af647d8e8c5d280da95f318884f28     5605  tests/test_verify_calibration_monotone.py
+  copy         995436feb71ced69e8e788e17a2452782870e77f  a02dc5a72c5aefccab59c9503c64b7fb7ac878dfcb6b30502b6d06ec78013e34    16287  tests/test_verify_chance_synthetic.py
+  copy         628be31f8ed82d325d1519d9c4d839594e82aa12  aa2dedcdd6b7200a15a942563e307a5baf7a303b0cc4c230f673c61dfe1c92f6     8953  tests/test_verify_crosspatient_leakage.py
+  copy         08cbb3d48da313f1607c937bd966a0cfebee4a8b  62d1586798bc3db3852fd6e4401d78e607ecb616500bfb44d09d18cc89f88f9e     5599  tests/test_verify_persist_scores.py
+  copy         8df4dc9b5e38ba0cfca3183e38f5ea79f59b8099  b52689f25e5bb36456e7ef7b4e2ce0b92ff008a0e0ab54391576caa2b7203433    13492  tests/test_verify_score_adapt.py
+  copy         60388d90e1989a3b55f1f78fcac4e224ebe7df98  4ba6747da36c54d1b1a0c5518d8273103bfb7773da0cd89da98606efff2ea979    13144  tests/test_verify_threshold_feature_space.py
+  copy         aaf5db0289170ae06c60c3777078f693e22902a9  1bf3f831b74c1b0b625be222912002c141fdfe72a105e33e9160fd63c87fdcd9    26633  tools/mutate_evalcore.py

@@ -1,0 +1,25 @@
+# Core dependencies for the CHB-MIT patient-specific seizure-detection pipeline.
+# Install with:  pip install -r requirements.txt
+#
+# Note: scikit-learn pulls in scipy automatically. The EEG I/O, filtering and
+# feature extraction in this project are implemented in pure NumPy, so MNE /
+# pyedflib / scipy are NOT required directly.
+
+numpy>=1.23
+pandas>=1.5
+scikit-learn>=1.1
+matplotlib>=3.6
+PyYAML>=6.0
+
+# Optional (the pipeline runs without them; used if present):
+#   joblib  -> faster/compact model serialization (falls back to pickle)
+#   tqdm    -> progress bars
+joblib>=1.2
+tqdm>=4.64
+
+# Testing (optional; only needed to run the test suite under tests/)
+pytest>=7.0
+
+# Research harness (research/harness/)
+psutil>=5.9      # fold watchdog: process-tree RAM, timeouts, stale slot-lock PID checks
+jsonschema>=4.0  # task-contract validation against research/contracts/schema.json

@@ -1,0 +1,232 @@
+# =============================================================================
+# Configuration for the CHB-MIT patient-specific seizure-detection pipeline.
+# Every value here can also be overridden on the command line (see `python run.py -h`).
+# =============================================================================
+
+# Path to the CHB-MIT dataset root: the folder that contains chb01/, chb02/, ...
+# "." means "the parent folder of this project" is resolved automatically by run.py
+# if you leave it as the default below and launch from inside seizure_detection/.
+data_root: ".."
+
+# Where all results (metrics, models, plots, caches) are written.
+output_dir: "./outputs"
+
+# -----------------------------------------------------------------------------
+# Signal preprocessing (applied to every EDF after loading, before windowing)
+# -----------------------------------------------------------------------------
+preprocessing:
+  l_freq: 1.0          # high-pass cutoff in Hz (null disables)
+  h_freq: 50.0         # low-pass cutoff in Hz  (null disables)
+  notch_freq: 60.0     # power-line notch in Hz (null disables; US mains = 60 Hz)
+  to_microvolts: true  # scale signals to microvolts (cosmetic; features are robust either way)
+
+# -----------------------------------------------------------------------------
+# Channel selection
+# -----------------------------------------------------------------------------
+channels:
+  # The canonical 18 bipolar channels shared by (almost) every CHB-MIT patient.
+  use_canonical: true
+  # A recording is skipped if fewer than this many canonical channels are present.
+  min_required: 18
+
+# -----------------------------------------------------------------------------
+# Windowing & labeling
+# -----------------------------------------------------------------------------
+windowing:
+  window_seconds: 4.0           # length of each analysis window
+  overlap: 0.5                  # fractional overlap between consecutive windows (0..1)
+  label_overlap_threshold: 0.5  # window is labeled seizure if >= this fraction overlaps a seizure
+
+# -----------------------------------------------------------------------------
+# Feature extraction (per window, per channel)
+# -----------------------------------------------------------------------------
+features:
+  bands:                 # frequency bands (Hz) used for band-power features
+    delta: [0.5, 4.0]
+    theta: [4.0, 8.0]
+    alpha: [8.0, 13.0]
+    beta:  [13.0, 30.0]
+    gamma: [30.0, 50.0]
+  # Append pairwise cross-channel correlation features (all i<j channel pairs) to
+  # capture a seizure's spatial spread across the scalp. Lives in this block so the
+  # feature cache key (config_signature) changes when you toggle it.
+  inter_channel: false
+
+# -----------------------------------------------------------------------------
+# Model
+# -----------------------------------------------------------------------------
+model:
+  type: "hist_gb"        # one of: hist_gb | random_forest | svm
+  random_state: 42
+  compute_permutation_importance: false  # slow; only used for models without native importances
+
+  # Probability calibration so a score of "0.3" means the same across patients.
+  # method options:
+  #   oof_isotonic | oof_sigmoid -> fit ONE non-refitting map on the pooled
+  #     out-of-fold scores (in train_patient, before threshold selection). Does
+  #     NOT refit per fold, so it never starves positive-poor patients the way the
+  #     legacy path did. Leakage-safe: map is fit on OOF scores and applied to
+  #     those same OOF scores (same mild upper-bound caveat as OOF thresholding).
+  #   sklearn_cv -> legacy CalibratedClassifierCV wrapper (refits per fold); inner
+  #     method taken from sklearn_cv_method.
+  # Backward-compat: "isotonic"/"sigmoid" are treated as sklearn_cv with that
+  # inner method (preserves the old Phase-2 behavior exactly).
+  calibrate: false
+  calibration:
+    method: "oof_isotonic"      # oof_isotonic | oof_sigmoid | sklearn_cv
+    sklearn_cv_method: "isotonic"  # inner method when method == sklearn_cv (isotonic|sigmoid)
+    cv: 3                       # inner StratifiedKFold folds (sklearn_cv path only)
+
+  hist_gb:
+    max_iter: 300
+    learning_rate: 0.08
+    max_leaf_nodes: 31
+    l2_regularization: 1.0
+
+  random_forest:
+    n_estimators: 400
+    max_depth: null
+
+  svm:
+    C: 1.0
+    gamma: "scale"
+
+# -----------------------------------------------------------------------------
+# Cross-validation & evaluation
+# -----------------------------------------------------------------------------
+evaluation:
+  n_splits: 5                 # CV folds (auto-reduced when a patient has few seizures)
+  decision_threshold: 0.5     # fallback threshold when threshold_strategy = fixed
+  threshold_strategy: "event_sensitivity"  # one of: event_sensitivity | target_sensitivity | f1 | fixed
+                                            # default: tune for event (not window) detection — validated
+                                            # across all 24 patients at 100% event sensitivity, far lower FA
+  target_sensitivity: 0.90    # used when threshold_strategy = target_sensitivity
+  target_event_sensitivity: 1.0  # used when threshold_strategy = event_sensitivity (event, not window, detection rate)
+
+  # --- SzCORE-convention event scoring (ADDITIVE: emits szcore_* keys only) ---
+  # Parameters of the SzCORE scoring convention (Dan et al., Epilepsia 2024,
+  # PMID 39292446) so our event numbers can be reported alongside the literature
+  # in addition to (never instead of) the raw any-overlap/TAES metrics above.
+  # Changing these moves ONLY the szcore_* keys. See sdlib/evaluate.py.
+  szcore:
+    preictal_tolerance_sec: 30    # an alarm may precede annotated onset by this much
+    postictal_tolerance_sec: 60   # ...and may trail annotated offset by this much
+    merge_gap_sec: 90             # predicted events < this far apart count as one alarm
+    split_max_sec: 300            # predicted events longer than this are cut into
+                                  # this-long units (a 1 h alarm = 12 false alarms)
+
+# -----------------------------------------------------------------------------
+# Temporal post-processing (turn per-window scores into seizure events/alarms)
+# -----------------------------------------------------------------------------
+postprocess:
+  smoothing_window: 3        # moving-average length in windows (1 disables smoothing)
+  k_of_n: [3, 5]             # alarm needs >= k positives within a trailing n windows; null disables gating
+  min_event_seconds: 6.0     # drop predicted events shorter than this (seconds)
+  merge_gap_seconds: 4.0     # bridge gaps up to this many seconds between positive runs
+
+# -----------------------------------------------------------------------------
+# Runtime
+# -----------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Seizure PREDICTION label layer (sdlib/prediction.py).
+# Relabels cached windows preictal/interictal instead of ictal/non-ictal.
+# These keys do NOT affect the feature-cache signature - caches stay valid.
+# ---------------------------------------------------------------------------
+prediction:
+  sph_minutes: 5.0                  # seizure prediction horizon (alarm -> SOP start)
+  sop_minutes: 30.0                 # seizure occurrence period; preictal = [onset-SPH-SOP, onset-SPH)
+  postictal_exclusion_minutes: 30.0 # never-interictal shadow after a seizure ends
+  lead_gap_hours: 4.0               # seizure-free time required before a target seizure
+  max_contiguity_gap_seconds: 60.0  # inter-file gap treated as continuous recording (see docs)
+
+# ---------------------------------------------------------------------------
+# Prediction chance statistics (tools/analyze_prediction_chance.py +
+# sdlib/chance_exact.py). Read only by that tool; not part of the feature-cache
+# signature. Kept out of the `prediction:` block on purpose: that block is
+# copied verbatim into cache manifests.
+# ---------------------------------------------------------------------------
+prediction_chance:
+  alpha: 0.05                        # level for the "above chance" flags
+  # Records that are the SAME SUBJECT under another name ({record: subject}).
+  # chb21 is a later admission of the chb01 child: a fold's circadian benchmark
+  # never trains on another record of its own subject. Must agree with
+  # research/protocol.json split.subject_aliases. To switch an alias off, map
+  # the record to null (the block is deep-merged with the defaults).
+  subject_aliases: {chb21: chb01}
+  # Candidate periods for the periodic-clock benchmark. The reported p is the
+  # LARGEST over these (the model must beat the strongest clock).
+  periodic_hours: [1, 2, 4, 6, 8, 12, 24]
+  circadian_bins: 24                 # hour-of-day bins for the circadian benchmark
+  circadian_surrogates: 1000         # random-hour schedules it is compared with
+  # Monte-Carlo scored-time surrogate: a CROSS-CHECK of the exact shift
+  # distribution only, never the reported p. The tool exits non-zero when the
+  # two differ by more than z_tolerance binomial standard errors.
+  mc_crosscheck:
+    n_surrogates: 2000
+    z_tolerance: 5.0
+  seed: 42
+
+runtime:
+  n_jobs: -1            # parallelism for sklearn models that support it
+  limit_files: null     # cap EDF files per patient (handy for quick tests); null = all
+  cache_features: true  # cache per-patient feature matrices under output_dir/cache
+
+# -----------------------------------------------------------------------------
+# Cross-patient leave-one-patient-out (LOPO) generalization  (Phase 4)
+# -----------------------------------------------------------------------------
+# The honest, unsaturated setting: a model evaluated on a patient whose data it
+# never trained on. For each held-out patient we POOL the cached windows of ALL
+# OTHER patients (reusing outputs/cache/*.npz — features are NOT recomputed),
+# train one model, and test on the held-out patient. Numbers are expected to be
+# much lower than the patient-specific baseline; that is the publishable finding.
+crosspatient:
+  normalize: true               # per-feature z-scoring to reduce inter-patient shift
+  normalize_scope: "per_patient" # "global" (train mean/std) | "per_patient" (each subject z-scored by its own stats)
+  threshold_strategy: null      # null = reuse evaluation.threshold_strategy; else override here
+
+  # WHERE the decision threshold (operating point) comes from. This is the
+  # cross-patient leakage boundary for OPERATING-POINT metrics (event sensitivity,
+  # event-FA/h, latency, window sens/spec at threshold). PR-AUC / ROC-AUC are
+  # threshold-free and never affected by this.
+  #   train   - DEFAULT, leakage-free. Tune using ONLY training patients: split an
+  #             inner validation patient OUT of the training pool, train an inner
+  #             model on the rest, and select the threshold on that inner patient's
+  #             OUT-OF-SAMPLE scores. The held-out patient never influences it.
+  #   holdout - ORACLE upper bound: tune on the held-out patient's own labels.
+  #             This LEAKS the test labels (event-sens ~ 1.0); comparison only.
+  #   fixed   - use fixed_threshold below (or evaluation.decision_threshold).
+  threshold_source: "train"
+  fixed_threshold: null         # for threshold_source=fixed; null = evaluation.decision_threshold
+  inner_val_patients: 1         # inner validation patients pooled for the "train" threshold
+  record_oracle: true           # also record the holdout-oracle point (oracle_* fields)
+  persist_scores: true          # write scores.npz (scores/y/window_times/groups/threshold/
+                                 # step_seconds) next to metrics.json, for offline surrogate/
+                                 # chance analysis (tools/analyze_prediction_chance.py)
+
+  sort_patients: true           # deterministic pooling order
+  cache_dir: null               # null = <output_dir>/cache; set to pool a shared cache dir
+                                # while writing LOPO results into a separate --output-dir
+  disable_early_stopping: true  # MEMORY: turn off HistGB's internal early-stop split on the
+                                # large pooled fit (removes fit()'s multi-GiB float64 val copy;
+                                # max_iter+l2 fixed so the full schedule is fine). Cross-patient
+                                # path only; no-op for non-HistGB estimators.
+
+  # --- Test-time per-subject score adaptation (Milestone 4 / WS A) -----------
+  # Rescales the held-out patient's scores to a comparable range using ONLY
+  # that patient's own (unlabeled) scores, so the training-derived threshold
+  # transfers. See sdlib/score_adapt.py.
+  #   none     - DEFAULT, identity; must reproduce the pre-WS-A baseline exactly.
+  #   zscore   - each subject's own (score - mean) / std.
+  #   quantile - each subject's own empirical-CDF rank transform (monotone;
+  #              cannot move ROC-AUC/PR-AUC).
+  score_adapt: "none"
+  # Semi-supervised onboarding arm, reported SEPARATELY from the unsupervised
+  # score_adapt numbers above. 0 = off (default). >0 = fit the score_adapt
+  # transform on only the declared leading `onboarding_minutes` of the
+  # held-out patient's chronological windows, restricted to their own
+  # interictal windows (never sampled from elsewhere in the recording).
+  onboarding_minutes: 0
+
+# [code-review archive] A configuration block for a data set that is not part
+# of this archive was removed here by the archive builder. No other line of
+# this file differs from the source commit.
